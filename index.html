@@ -2,24 +2,18 @@
 <html lang="zh">
 <head>
     <meta charset="utf-8">
-    <meta name="Author" content="Noah">
-    <meta name="Keywords" content="">
-    <meta name="Description" content="">
+    <meta name="Author" content="Aunger">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>安杰主页</title>
     <meta name="keywords" content="安杰导航,L1N2.com">
-    <meta name="description" content="安杰主页">
+    <meta name="description" content="安杰主页 · 安杰聚合导航入口">
     <link rel="icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-ico.png">
-    <link href="css/main.css"
-          rel="stylesheet"/>
-    <link href="css/style.css"
-          rel="stylesheet"/>
+    <link href="css/main.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
     <script>
         function toUrl(url, msg = '') {
-            if (msg) {
-                alert(msg);
-            }
+            if (msg) alert(msg);
             return window.location = url;
         }
 
@@ -27,9 +21,8 @@
             const text = 'https://L1N2.com';
             try {
                 await navigator.clipboard.writeText(text);
-                alert('复制成功');
+                showToast('已复制 L1N2.com');
             } catch (e) {
-                // 非安全上下文（http）下的兜底方案
                 const ta = document.createElement('textarea');
                 ta.value = text;
                 ta.style.position = 'fixed';
@@ -38,9 +31,20 @@
                 ta.select();
                 document.execCommand('copy');
                 document.body.removeChild(ta);
-                alert('复制成功');
+                showToast('已复制 L1N2.com');
             }
         }
+
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+        }
+
         // 公众号二维码：点击切换（移动端无 hover），键盘可操作
         function toggleQr(el, e) {
             if (e) {
@@ -58,191 +62,245 @@
             }
         }
 
-        // 点击浮层外部时收起二维码
         document.addEventListener('click', function (e) {
             document.querySelectorAll('.social-qr.active').forEach(function (el) {
-                if (!el.contains(e.target)) {
-                    el.classList.remove('active');
-                }
+                if (!el.contains(e.target)) el.classList.remove('active');
             });
         });
+        // 主题：默认跟随系统，手动切换后锁定并记忆
+        const THEME_KEY = 'aunger-webpage-theme';
+        const themeMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        function systemTheme() { return themeMQ && themeMQ.matches ? 'dark' : 'light'; }
+        function setTheme(theme) {
+            const t = theme === 'dark' ? 'dark' : 'light';
+            const root = document.documentElement;
+            if (root.getAttribute('data-theme') !== t) root.setAttribute('data-theme', t);
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                const toDark = t !== 'dark';
+                btn.setAttribute('aria-label', toDark ? '切换深色模式' : '切换浅色模式');
+                btn.setAttribute('title', toDark ? '切换深色模式' : '切换浅色模式');
+            }
+        }
+        function manualTheme() {
+            try {
+                const v = localStorage.getItem(THEME_KEY);
+                return v === 'dark' || v === 'light' ? v : null;
+            } catch (e) { return null; }
+        }
+        function toggleTheme() {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        }
+        (function () {
+            setTheme(manualTheme() || systemTheme());
+            const followSystem = function () { if (!manualTheme()) setTheme(systemTheme()); };
+            if (themeMQ && themeMQ.addEventListener) themeMQ.addEventListener('change', followSystem);
+            document.addEventListener('visibilitychange', followSystem);
+            setInterval(followSystem, 1000);
+        })();
     </script>
-
 </head>
 <body>
 <div class="page-body">
-    <div class="page-mark">
-    </div>
+    <div class="page-mark" aria-hidden="true"></div>
     <div class="page-center">
         <div class="header">
-            <img src="assets/logo@2x.png"
-                 style="width: 139px; height: 41px;" alt="安杰主页 Logo"/>
+            <a class="brand" href="https://l1n2.com" aria-label="安杰聚合导航">
+                <span class="brand-mark" aria-hidden="true">
+                    <img src="assets/logo_new.png" alt="安杰聚合导航 Logo" width="44" height="44">
+                </span>
+                <span class="brand-text">
+                    <strong>AUNGER</strong>
+                    <small>安杰聚合导航</small>
+                </span>
+            </a>
+            <div class="header-actions">
+                <span class="bookmark-tip">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 3.5h9a1 1 0 0 1 1 1v12l-5.5-3.4L4.5 16.5v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                    Ctrl+D 收藏浏览器
+                </span>
+                <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="切换深色模式" title="切换深色模式">
+                    <svg class="ico-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.8A8.4 8.4 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="ico-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2M12 19.2v2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M2.8 12h2M19.2 12h2M4.5 19.5l1.4-1.4M18.1 5.9l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+            </div>
         </div>
 
         <div class="top-line"></div>
+
         <div class="panel-content">
             <div class="panel-left">
-
                 <div class="title-info">
-                    <div class="title-i">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <g opacity="0.4" clip-path="url(#clip0_157_14557)">
-                                <path
-                                        d="M12 22C6.477 22 2 17.523 2 12C2 6.47703 6.477 2.00003 12 2.00003C17.523 2.00003 22 6.47703 22 12C22 17.523 17.523 22 12 22ZM9.71 19.667C8.72341 17.5743 8.15187 15.3102 8.027 13H4.062C4.25659 14.5389 4.89392 15.9882 5.89657 17.1717C6.89922 18.3553 8.22401 19.2222 9.71 19.667ZM10.03 13C10.181 15.439 10.878 17.73 12 19.752C13.1523 17.6766 13.8254 15.3695 13.97 13H10.03ZM19.938 13H15.973C15.8481 15.3102 15.2766 17.5743 14.29 19.667C15.776 19.2222 17.1008 18.3553 18.1034 17.1717C19.1061 15.9882 19.7434 14.5389 19.938 13ZM4.062 11H8.027C8.15187 8.68982 8.72341 6.42572 9.71 4.33303C8.22401 4.77791 6.89922 5.64478 5.89657 6.82833C4.89392 8.01187 4.25659 9.46113 4.062 11ZM10.031 11H13.969C13.8248 8.63063 13.152 6.32356 12 4.24803C10.8477 6.32348 10.1746 8.63055 10.03 11H10.031ZM14.29 4.33303C15.2766 6.42572 15.8481 8.68982 15.973 11H19.938C19.7434 9.46113 19.1061 8.01187 18.1034 6.82833C17.1008 5.64478 15.776 4.77791 14.29 4.33303Z"
-                                        fill="white"/>
-                            </g>
-                            <defs>
-                                <clipPath id="clip0_157_14557">
-                                    <rect width="24" height="24" fill="white"/>
-                                </clipPath>
-                            </defs>
-                        </svg>
-
-                    </div>
-                    <div class="title-t">
-                        Ctrl+D 收藏浏览器
-                    </div>
+                    <div class="title-t">常用入口</div>
+                    <span class="title-note">8 个精选站点</span>
                 </div>
                 <div class="panel-box">
                     <span class="deco" aria-hidden="true"></span>
+
                     <div class="row">
+                        <span class="ico ico-share" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-share" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#59CFA1"/><stop offset="1" stop-color="#269A70"/></linearGradient></defs>
+                                <path d="M20.2 3.8 4.2 10c-.9.4-.9 1.6 0 1.9l5.1 1.7 1.7 5.1c.3.9 1.5.9 1.9 0l7.3-13.6c.3-.6-.1-1.2-.0-1.3Z" fill="url(#i-share)"/>
+                                <path d="m9.3 12.7 10.8-8.8-7.2 11.2" stroke="#FFFFFF" stroke-opacity=".72" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
                         <div class="text">
                             <p class="p1">将网址分享给好友 <span class="p1span2">推荐</span></p>
                             <p class="p2">L1N2.com</p>
                         </div>
-                        <a onclick="copyBtn()" href="javascript:;" class="btn">
-                            复制链接
-                        </a>
+                        <a onclick="copyBtn()" href="javascript:;" class="btn">复制链接</a>
                     </div>
 
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">✈️ 安杰聚合导航 <span class="p1span">Nav新版</span></p>
-                                </div>
-                                <a href="https://nav.l1n2.com/" target="_blank"
-                                   class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">📡 IP 检测工具箱 <span class="p1span">SafeIP</span></p>
-                                </div>
-                                <a href="https://l1n2.com/ip" target="_blank" rel="noopener"
-                                   class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">🤌 掌中诀-小六壬</p>
-                                </div>
-                                <a href="https://dao.l1n2.com" target="_blank" rel="noopener"
-                                   class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">🧠 SBTI 测试</p>
-                                </div>
-                                <a href="https://10000101.xyz/SBTI/" target="_blank" rel="noopener"
-                                   class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">💳 Apple Pay卡面设计工具</p>
-                                </div>
-                                <a href="https://10000101.xyz/aircard/" target="_blank" rel="noopener"
-                                   class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">⚡ GitHub文件加速</p>
-                                </div>
-                                <a href="https://github.testing.ccwu.cc/" target="_blank" rel="noopener"
-                                   class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-                        
-                            <div class="top-line nomp"></div>
-                            <div class="row">
-                                <div class="text">
-                                    <p class="p1">🔍 你不会百度吗？</p>
-                                </div>
-                                <a href="https://l1n2.com/app/help" target="_blank" class="btn-down">
-                                    点击进入
-                                </a>
-                            </div>
-
-                </div>
-
-                <div class="panel-right">
-                    <div class="title-info">
-                        <div class="title-i">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-                                 xmlns="http://www.w3.org/2000/svg">
-                                <g opacity="0.4" clip-path="url(#clip0_170_20821)">
-                                    <path
-                                            d="M7 4V20H17V4H7ZM6 2H18C18.2652 2 18.5196 2.10536 18.7071 2.29289C18.8946 2.48043 19 2.73478 19 3V21C19 21.2652 18.8946 21.5196 18.7071 21.7071C18.5196 21.8946 18.2652 22 18 22H6C5.73478 22 5.48043 21.8946 5.29289 21.7071C5.10536 21.5196 5 21.2652 5 21V3C5 2.73478 5.10536 2.48043 5.29289 2.29289C5.48043 2.10536 5.73478 2 6 2ZM12 17C12.2652 17 12.5196 17.1054 12.7071 17.2929C12.8946 17.4804 13 17.7348 13 18C13 18.2652 12.8946 18.5196 12.7071 18.7071C12.5196 18.8946 12.2652 19 12 19C11.7348 19 11.4804 18.8946 11.2929 18.7071C11.1054 18.5196 11 18.2652 11 18C11 17.7348 11.1054 17.4804 11.2929 17.2929C11.4804 17.1054 11.7348 17 12 17Z"
-                                            fill="white"/>
-                                </g>
-                                <defs>
-                                    <clipPath id="clip0_170_20821">
-                                        <rect width="24" height="24" fill="white"/>
-                                    </clipPath>
-                                </defs>
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-nav" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-nav" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#6AA7FF"/><stop offset="1" stop-color="#3675DE"/></linearGradient></defs>
+                                <circle cx="12" cy="12" r="8.5" fill="url(#i-nav)"/>
+                                <circle cx="12" cy="12" r="6.5" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1"/>
+                                <path d="m15.2 8.8-1.9 4.5-4.5 1.9 1.9-4.5 4.5-1.9Z" fill="#FFFFFF"/>
+                                <circle cx="12" cy="12" r="1.1" fill="#5A93F0"/>
                             </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">安杰聚合导航 <span class="p1span">Nav新版</span></p>
                         </div>
-                        <div class="title-t">
-                            关于本站
-                        </div>
+                        <a href="https://nav.l1n2.com/" target="_blank" rel="noopener" class="btn-down">点击进入</a>
                     </div>
-                    <div class="panel-box">
-                        <span class="deco" aria-hidden="true"></span>
-                        <div class="social-bar">
-                            <a class="social-item" href="https://github.com" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
-                                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.17c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.73 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.19a10.9 10.9 0 0 1 5.75 0c2.19-1.5 3.16-1.19 3.16-1.19.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.11 0 4.45-2.71 5.44-5.29 5.72.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
-                            </a>
-                            <a class="social-item" href="https://blog.l1n2.com" target="_blank" rel="noopener" title="安杰博客" aria-label="安杰博客">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7.5h7M8 11.5h7M8 15.5h4"/></svg>
-                            </a>
-                            <a class="social-item" href="mailto:vip@l1n2.com" title="联系邮箱 vip@l1n2.com" aria-label="联系邮箱">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7.2 8.4 5.9 8.4-5.9"/></svg>
-                            </a>
-                            <div class="social-item social-qr" role="button" tabindex="0" title="公众号二维码" aria-label="公众号二维码"
-                                 onclick="toggleQr(this, event)" onkeydown="qrKey(this, event)">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.2c-3.6 0-6.5 2.4-6.5 5.4 0 1.7.9 3.2 2.3 4.2l-.6 2.1 2.3-1.1c.8.3 1.6.4 2.5.4"/><path d="M21.5 13.6c0-2.7-2.5-4.9-5.6-4.9s-5.6 2.2-5.6 4.9 2.5 4.9 5.6 4.9c.7 0 1.3-.1 1.9-.3l2 1-.5-1.9c1.3-.9 2.2-2.2 2.2-3.7Z"/><circle cx="6.9" cy="8.3" r=".85" fill="currentColor" stroke="none"/><circle cx="11.1" cy="8.3" r=".85" fill="currentColor" stroke="none"/><circle cx="13.9" cy="12.7" r=".8" fill="currentColor" stroke="none"/><circle cx="17.9" cy="12.7" r=".8" fill="currentColor" stroke="none"/></svg>
-                                <div class="qr-pop">
-                                    <img src="assets/gzh.jpg" alt="隱無邪 公众号二维码" loading="lazy">
-                                    <div class="qr-tip">扫码关注【隱無邪】公众号</div>
-                                </div>
+
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-ip" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-ip" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#5CC9CE"/><stop offset="1" stop-color="#2498A0"/></linearGradient></defs>
+                                <path d="M12 3.2 19 6v5.6c0 4.2-2.8 7.5-7 9.2-4.2-1.7-7-5-7-9.2V6l7-2.8Z" fill="url(#i-ip)"/>
+                                <path d="M8.8 12.1 11 14.3l4.4-4.6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">IP 检测工具箱 <span class="p1span">SafeIP</span></p>
+                        </div>
+                        <a href="https://l1n2.com/ip" target="_blank" rel="noopener" class="btn-down">点击进入</a>
+                    </div>
+
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-fortune" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-fortune" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#A794F5"/><stop offset="1" stop-color="#7863D8"/></linearGradient></defs>
+                                <circle cx="12" cy="12" r="8.5" fill="url(#i-fortune)"/>
+                                <circle cx="12" cy="12" r="5.4" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.2"/>
+                                <path d="M12 6.6v10.8M6.6 12h10.8" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="1"/>
+                                <circle cx="12" cy="12" r="2.1" fill="#FFFFFF"/>
+                            </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">掌中诀-小六壬</p>
+                        </div>
+                        <a href="https://dao.l1n2.com" target="_blank" rel="noopener" class="btn-down">点击进入</a>
+                    </div>
+
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-sbti" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-sbti" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#F79AAC"/><stop offset="1" stop-color="#DC667F"/></linearGradient></defs>
+                                <path d="M12 3.3l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.6-5 2.6.9-5.6-4-4 5.6-.8L12 3.3Z" fill="url(#i-sbti)"/>
+                                <path d="m12 6.8 1.5 3.1 3.4.5" stroke="#FFFFFF" stroke-opacity=".65" stroke-width="1.1" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">SBTI 测试</p>
+                        </div>
+                        <a href="https://10000101.xyz/SBTI/" target="_blank" rel="noopener" class="btn-down">点击进入</a>
+                    </div>
+
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-card" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-card" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#F5C36A"/><stop offset="1" stop-color="#D99536"/></linearGradient></defs>
+                                <rect x="3.2" y="6.5" width="17.6" height="11.5" rx="2.8" fill="url(#i-card)"/>
+                                <rect x="5.4" y="9.2" width="4.2" height="3" rx="0.9" fill="#FFFFFF" fill-opacity=".82"/>
+                                <path d="M5.5 15h5.2" stroke="#FFFFFF" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="round"/>
+                                <circle cx="17" cy="14.7" r="1.7" fill="#FFFFFF" fill-opacity=".75"/>
+                            </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">Apple Pay卡面设计工具</p>
+                        </div>
+                        <a href="https://10000101.xyz/aircard/" target="_blank" rel="noopener" class="btn-down">点击进入</a>
+                    </div>
+
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-gh" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-gh" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#8EA0C9"/><stop offset="1" stop-color="#5C6E99"/></linearGradient></defs>
+                                <path d="M13 2.8 5.8 13h5l-1 8.2L18.2 11h-5L13 2.8Z" fill="url(#i-gh)"/>
+                                <path d="M12.6 5.4 8.5 11.6h3.4" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">GitHub文件加速</p>
+                        </div>
+                        <a href="https://github.testing.ccwu.cc/" target="_blank" rel="noopener" class="btn-down">点击进入</a>
+                    </div>
+
+                    <div class="top-line nomp"></div>
+                    <div class="row">
+                        <span class="ico ico-help" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <defs><linearGradient id="i-help" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#F7B57E"/><stop offset="1" stop-color="#D98348"/></linearGradient></defs>
+                                <circle cx="10.7" cy="10.7" r="6.2" fill="url(#i-help)"/>
+                                <path d="m15.3 15.3 4.3 4.3" stroke="#D98348" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M8.6 9.4c.4-.9 1.2-1.5 2.2-1.6" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <div class="text">
+                            <p class="p1">你不会百度吗？</p>
+                        </div>
+                        <a href="https://l1n2.com/app/help" target="_blank" rel="noopener" class="btn-down">点击进入</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-right">
+                <div class="title-info">
+                    <div class="title-t">关于本站</div>
+                    <span class="title-note">联系与关注</span>
+                </div>
+                <div class="panel-box">
+                    <span class="deco" aria-hidden="true"></span>
+                    <div class="social-bar">
+                        <a class="social-item soc-gh" href="https://github.com" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.17c-3.22.7-3.9-1.37-3.9-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.73 0-1.27.45-2.3 1.19-3.11-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.19a10.9 10.9 0 0 1 5.75 0c2.19-1.5 3.16-1.19 3.16-1.19.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.11 0 4.45-2.71 5.44-5.29 5.72.42.36.79 1.07.79 2.16v3.2c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+                        </a>
+                        <a class="social-item soc-blog" href="https://blog.l1n2.com" target="_blank" rel="noopener" title="安杰博客" aria-label="安杰博客">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7.5h7M8 11.5h7M8 15.5h4"/></svg>
+                        </a>
+                        <a class="social-item soc-mail" href="mailto:vip@l1n2.com" title="联系邮箱 vip@l1n2.com" aria-label="联系邮箱">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.6 7.2 8.4 5.9 8.4-5.9"/></svg>
+                        </a>
+                        <div class="social-item social-qr soc-qr" role="button" tabindex="0" title="公众号二维码" aria-label="公众号二维码"
+                             onclick="toggleQr(this, event)" onkeydown="qrKey(this, event)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.2c-3.6 0-6.5 2.4-6.5 5.4 0 1.7.9 3.2 2.3 4.2l-.6 2.1 2.3-1.1c.8.3 1.6.4 2.5.4"/><path d="M21.5 13.6c0-2.7-2.5-4.9-5.6-4.9s-5.6 2.2-5.6 4.9 2.5 4.9 5.6 4.9c.7 0 1.3-.1 1.9-.3l2 1-.5-1.9c1.3-.9 2.2-2.2 2.2-3.7Z"/><circle cx="6.9" cy="8.3" r=".85" fill="currentColor" stroke="none"/><circle cx="11.1" cy="8.3" r=".85" fill="currentColor" stroke="none"/><circle cx="13.9" cy="12.7" r=".8" fill="currentColor" stroke="none"/><circle cx="17.9" cy="12.7" r=".8" fill="currentColor" stroke="none"/></svg>
+                            <div class="qr-pop">
+                                <img src="assets/gzh.jpg" alt="隱無邪 公众号二维码" loading="lazy">
+                                <div class="qr-tip">扫码关注【隱無邪】公众号</div>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
-            <div class="foot">
-                &copy;2026 Aunger Page. All Rights Reserved
-            </div>
+
+            <div class="foot">&copy;2027 Aunger Page. All Rights Reserved</div>
         </div>
     </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
 </body>
 </html>
